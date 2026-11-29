@@ -10,6 +10,25 @@ return {
         -- ["z"] = "close_all_nodes",
         ["Z"] = "expand_all_nodes",
         --["Z"] = "expand_all_subnodes",
+        -- Like open_with_window_picker, but if there's no window to pick from
+        -- (only neo-tree/terminal windows), fall back to `open` (same as <CR>)
+        -- instead of failing with "No windows left to pick after filtering".
+        ["w"] = {
+          function(state)
+            local node = state.tree:get_node()
+            local has_target = true
+            if node and node.type ~= "directory" then
+              local ok, filter = pcall(require, "window-picker.filters.default-window-filter")
+              if ok then
+                local f = filter:new()
+                f:set_config(require("window-picker.config").filter_rules)
+                has_target = #f:filter_windows(vim.api.nvim_tabpage_list_wins(0)) > 0
+              end
+            end
+            state.commands[has_target and "open_with_window_picker" or "open"](state)
+          end,
+          desc = "open_with_window_picker",
+        },
       }
       return opts
     end,
