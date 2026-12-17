@@ -37,6 +37,24 @@ return {
     "AstroNvim/astrocore",
     ---@type AstroCoreOpts
     opts = {
+      mappings = {
+        n = {
+          ["<Leader>e"] = {
+            function() require("neo-tree.command").execute({ toggle = true, reveal_force_cwd = true }) end,
+            desc = "Toggle Explorer",
+          },
+          ["<Leader>o"] = {
+            function()
+              if vim.bo.filetype == "neo-tree" then
+                vim.cmd.wincmd "p"
+              else
+                require("neo-tree.command").execute({ action = "focus", reveal_force_cwd = true })
+              end
+            end,
+            desc = "Toggle Explorer Focus",
+          },
+        },
+      },
       autocmds = {
         neo_tree_auto_open = {
           {
@@ -72,10 +90,12 @@ return {
                   end
                 end
 
+                pcall(function() require("astrocore.rooter").root() end)
                 pcall(require("neo-tree.command").execute, {
                   action = "show",
                   source = "filesystem",
                   position = "left",
+                  reveal_force_cwd = true,
                 })
               end)
             end,

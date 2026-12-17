@@ -37,6 +37,7 @@ function M.on_post_load(data)
         action = "show",
         source = data.source or "filesystem",
         position = data.position or "left",
+        dir = vim.fn.getcwd(),
       })
     else
       pcall(require("neo-tree.command").execute, {

@@ -19,6 +19,23 @@ return {
       highlighturl = true, -- highlight URLs at start
       notifications = true, -- enable notifications at start
     },
+    -- Automatically update CWD to the current buffer's package/project root (or parent directory as fallback)
+    rooter = {
+      autochdir = true,
+      ignore = { servers = { "copilot" } },
+      detector = {
+        -- Closest package manifest or VCS root (combined so sub-packages win in monorepos without escaping past .git)
+        { "package.json", "pyproject.toml", "setup.py", "Cargo.toml", "go.mod", "pom.xml", "build.gradle", "build.gradle.kts", ".git" },
+        "lsp",
+        { "Makefile", "CMakeLists.txt", "requirements.txt", "lua" },
+        function(bufnr)
+          local name = vim.api.nvim_buf_get_name(bufnr)
+          if name == "" or name:match "^%a[%w+.-]*://" then return end
+          local dir = vim.fs.dirname(name)
+          if dir and vim.uv.fs_stat(dir) then return dir end
+        end,
+      },
+    },
     -- Diagnostics configuration (for vim.diagnostics.config({...})) when diagnostics are on
     diagnostics = {
       virtual_text = true,
@@ -119,7 +136,7 @@ return {
         -- setting a mapping to false will disable it
         -- ["<C-S>"] = false,
 
-        ["-"] = { function() require("neo-tree.command").execute({ action = "focus", position = "current" }) end, desc = "Open Neotree in current window (netrw style)" },
+        ["-"] = { function() require("neo-tree.command").execute({ action = "focus", position = "current", reveal_force_cwd = true }) end, desc = "Open Neotree in current window (netrw style)" },
         -- navigate buffer tabs (expr = false prevents plugins like sidekick-nvim from leaking expr = true and triggering E565)
         ["<Tab>"] = { function() require("astrocore.buffer").nav(vim.v.count1) end, desc = "Next buffer", expr = false },
         ["<S-Tab>"] = { function() require("astrocore.buffer").nav(-vim.v.count1) end, desc = "Previous buffer", expr = false },
